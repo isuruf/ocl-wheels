@@ -26,6 +26,10 @@ make -j"$BUILD_JOBS"
 make install
 popd
 
+# Autoconf defaults to /usr/lib, outside the x86-64 image's pkg-config path.
+export PKG_CONFIG_PATH="/usr/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+pkg-config --atleast-version=2.3.0 ocl-icd
+
 # libhwloc for pocl
 curl --fail -L -O https://download.open-mpi.org/release/hwloc/v2.0/hwloc-2.0.3.tar.gz
 tar -xf hwloc-2.0.3.tar.gz
@@ -101,10 +105,14 @@ cmake -S pocl -B pocl/build \
     -DCMAKE_DISABLE_FIND_PACKAGE_OpenCV=ON \
     2>&1 | tee pocl-configure.log
 
+# PoCL can override ENABLE_ICD=ON when loader detection fails, producing
+# libOpenCL.so instead of the libpocl.so required by the wheel.
+grep -q '^-- ENABLE_ICD: ON$' pocl-configure.log
 # Without in-process LLD, installed wheels would need a system linker/toolchain.
 grep -q 'CPU_USE_LLD_LINK: ON' pocl-configure.log
 cmake --build pocl/build --parallel "$BUILD_JOBS"
 cmake --install pocl/build
+test -f /deps/pocl-install/pyopencl/.libs/libpocl.so
 cp pocl/COPYING /deps/licenses/pocl/POCL.COPYING
 cp pocl/LICENSE.with.3rdparty /deps/licenses/pocl/POCL_3RDPARTY_LICENSE.txt
 

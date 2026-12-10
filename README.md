@@ -39,7 +39,10 @@ linker to compile OpenCL C kernels.
 
 The build enables CPU devices with distribution kernel-library variants and
 incorporates the drivers into `libpocl`. GPU/remote drivers and SPIR-V input are
-not enabled.
+not enabled. The build explicitly exposes the ICD loader's `/usr/lib/pkgconfig`
+directory to pkg-config and checks that PoCL keeps ICD support enabled. PoCL can
+otherwise override `ENABLE_ICD=ON` and build `libOpenCL.so` instead of the
+`libpocl.so` required by the wheel.
 
 PoCL is staged under `/deps/pocl-install` with the same relative layout as the
 installed wheel:
