@@ -1,13 +1,22 @@
 #!/usr/bin/env python
 
+from pathlib import Path
+
 from setuptools import find_packages, setup
-from distutils.core import setup
+
 
 setup(name='pocl_binary_distribution',
-      version='3.0',
-      description='Pocl Binary Distribution to be used with PyOpenCL',
+      version='7.2',
+      description='Prebuilt PoCL CPU OpenCL runtime for PyOpenCL on Linux x86-64',
+      long_description=Path(__file__).with_name('README.md').read_text(encoding='utf-8'),
+      long_description_content_type='text/markdown',
       author='Isuru Fernando',
       author_email='isuruf@gmail.com',
-      url='https://github.com/isuruf/pocl-binary-distribution',
+      url='https://github.com/isuruf/ocl-wheels',
+      project_urls={
+          'Issues': 'https://github.com/isuruf/ocl-wheels/issues',
+          'PoCL': 'https://portablecl.org/',
+          'PyOpenCL documentation': 'https://documen.tician.de/pyopencl/',
+      },
       packages=find_packages(),
      )
